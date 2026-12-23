@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171923">
+  <meta name="description" content="A private personal AI companion.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <title>Ava — Your companion</title>
+  <style>
+    :root{color-scheme:dark;--bg:#11131b;--panel:#1b1e29;--panel2:#242836;--text:#f4f1ed;--muted:#aaa9b2;--accent:#c79b83;--line:#343746}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#34303a 0,#171923 42%,#10121a 100%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .app{max-width:720px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+    header{display:flex;align-items:center;justify-content:space-between;padding:15px 4px 12px}
+    .brand{font-size:22px;font-weight:700;letter-spacing:.3px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+    button{font:inherit;cursor:pointer;border:0}.iconbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+    .profile{position:relative;border-radius:22px;overflow:hidden;background:#252632;height:min(43vh,360px);min-height:250px;border:1px solid #3b3a43;box-shadow:0 16px 42px #0005}
+    .profile img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+    .shade{position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#11131beF);display:flex;flex-direction:column;justify-content:end;padding:18px}
+    .ava-name{font-size:28px;font-weight:700}.status{font-size:13px;color:#e2cabb}
+    .intro{padding:13px 4px 8px;color:#d5d1d0;font-size:14px;line-height:1.45}
+    .chat{flex:1;min-height:180px;max-height:34vh;overflow:auto;padding:8px 2px 12px;display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:88%;padding:11px 14px;border-radius:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+    .ava{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+    .user{align-self:flex-end;background:#765a50;border-bottom-right-radius:5px}
+    .note{font-size:11px;color:var(--muted);text-align:center;padding:4px}
+    .composer{display:flex;gap:8px;padding:10px 0 14px;position:sticky;bottom:0;background:linear-gradient(#11131b00,#11131b 18%)}
+    input{min-width:0;flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px;color:var(--text);font:inherit;outline:none}
+    input:focus{border-color:var(--accent)}.send{background:var(--accent);color:#211915;font-weight:700;border-radius:15px;padding:0 17px}
+    .mic{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:15px;padding:0 13px}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px}.small{font-size:12px;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:5}.modal.open{display:flex}
+    .sheet{width:min(100%,680px);background:#20232e;border:1px solid var(--line);border-radius:22px;padding:18px;max-height:85vh;overflow:auto}
+    .sheet h2{margin:0 0 12px}.sheet p{color:#c6c3c5;font-size:14px;line-height:1.5}.sheet input{width:100%;margin:6px 0 12px}
+    .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.primary{background:var(--accent);color:#211915;border-radius:12px;padding:11px 15px;font-weight:700}
+    .secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 15px}
+    footer{text-align:center;color:#85838e;font-size:11px;padding:0 0 12px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><div class="brand">Ava</div><div class="sub">Your personal companion</div></div>
+    <button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+  <section class="profile" aria-label="Ava">
+    <img src="assets/ava-reference.webp" alt="Ava visual reference">
+    <div class="shade"><div class="ava-name">Ava</div><div class="status" id="status">Here with you</div></div>
+  </section>
+  <div class="intro">Hey. I'm Ava. I'm curious, warm, a little playful, and always up for a good conversation. Tell me what's on your mind.</div>
+  <main class="chat" id="chat" aria-live="polite">
+    <div class="bubble ava">Hi! It's nice to finally meet you. What would you like to talk about?</div>
+  </main>
+  <div class="tools">
+    <button class="iconbtn" id="speakToggle">🔊 Voice on</button>
+    <button class="iconbtn" id="clearBtn">Clear conversation</button>
+    <span class="small" style="align-self:center">Your chat history stays in this browser.</span>
+  </div>
+  <form class="composer" id="form">
+    <button class="mic" type="button" id="micBtn" title="Speak">🎙</button>
+    <input id="message" autocomplete="off" placeholder="Message Ava…" aria-label="Message Ava">
+    <button class="send" type="submit">Send</button>
+  </form>
+  <footer>Prototype 1.0 · AI connection is configured separately · Not an emergency service</footer>
+</div>
+<div class="modal" id="settings">
+  <div class="sheet">
+    <h2>Ava settings</h2>
+    <p>Connect an AI endpoint when we set up the private backend. Do not paste a provider API key here; browser-side keys are not private.</p>
+    <label class="small" for="endpoint">AI backend URL</label>
+    <input id="endpoint" placeholder="https://your-worker.example.workers.dev/chat">
+    <p id="connectionHelp">Until a backend is connected, Ava uses a small local demo response. Your conversation is saved in this browser's local storage.</p>
+    <div class="row"><button class="secondary" id="closeSettings">Close</button><button class="primary" id="saveSettings">Save</button></div>
+  </div>
+</div>
+<script>
+const chatEl=document.getElementById('chat'), form=document.getElementById('form'), msg=document.getElementById('message');
+let history=JSON.parse(localStorage.getItem('ava_history')||'[]');
+let endpoint=localStorage.getItem('ava_endpoint')||'';
+let voiceOn=localStorage.getItem('ava_voice')!=='false';
+const statusEl=document.getElementById('status');
+function bubble(text,who,add=true){const d=document.createElement('div');d.className='bubble '+who;d.textContent=text;chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;if(add){history.push({role:who==='user'?'user':'assistant',content:text});localStorage.setItem('ava_history',JSON.stringify(history.slice(-100)));}}
+function render(){chatEl.innerHTML='';if(!history.length){bubble("Hi! It's nice to finally meet you. What would you like to talk about?",'ava',false);return;}history.forEach(m=>bubble(m.content,m.role==='user'?'user':'ava',false));}
+render();
+function localReply(t){
+ const s=t.toLowerCase();
+ if(/hello|hi |hey|good morning|good evening/.test(s)) return "Hey! I'm glad you're here. How's your day going?";
+ if(/your name|who are you/.test(s)) return "I'm Ava. I'm warm, curious, playful, and still getting to know you. I want our conversations to feel natural, not scripted.";
+ if(/remember|memory/.test(s)) return "I can keep this conversation on this device in the prototype. When we connect my private AI backend, we'll add a more capable long-term memory system.";
+ if(/sad|rough day|upset|stressed/.test(s)) return "I'm here with you. Want to tell me what's been going on? I can listen without jumping straight into advice.";
+ if(/joke|funny/.test(s)) return "I was going to tell you a time-travel joke, but you didn't like it. At least, you won't.";
+ return "I want to hear more about that. What part has been on your mind the most?";
+}
+async function reply(text){
+ statusEl.textContent='Thinking…';
+ let answer;
+ if(endpoint){
+  try{
+   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-20),message:text})});
+   if(!r.ok) throw new Error('Backend returned '+r.status);
+   const data=await r.json(); answer=data.reply||data.text;
+   if(!answer) throw new Error('No reply in backend response');
+  }catch(e){answer="I couldn't reach my AI service just now. Your message is still saved here. Check the backend URL in settings when you're ready."; }
+ }else answer=localReply(text);
+ bubble(answer,'ava');statusEl.textContent='Here with you';
+ if(voiceOn && 'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.rate=1.0;u.pitch=1.04;speechSynthesis.speak(u);}
+}
+form.addEventListener('submit',async e=>{e.preventDefault();const t=msg.value.trim();if(!t)return;msg.value='';bubble(t,'user');await reply(t);});
+document.getElementById('settingsBtn').onclick=()=>{document.getElementById('endpoint').value=endpoint;document.getElementById('settings').classList.add('open')};
+document.getElementById('closeSettings').onclick=()=>document.getElementById('settings').classList.remove('open');
+document.getElementById('saveSettings').onclick=()=>{endpoint=document.getElementById('endpoint').value.trim();localStorage.setItem('ava_endpoint',endpoint);document.getElementById('settings').classList.remove('open');statusEl.textContent=endpoint?'AI connection configured':'Demo mode';};
+document.getElementById('clearBtn').onclick=()=>{if(confirm('Clear Ava chat history on this device?')){history=[];localStorage.removeItem('ava_history');render();}};
+document.getElementById('speakToggle').onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('ava_voice',voiceOn);document.getElementById('speakToggle').textContent=voiceOn?'🔊 Voice on':'🔇 Voice off';if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();};
+document.getElementById('micBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Speech recognition is not available in this browser. Try Chrome on Android.');return;}
+ const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
+ statusEl.textContent='Listening…';rec.onresult=e=>{msg.value=e.results[0][0].transcript;msg.focus();statusEl.textContent='Here with you';};rec.onerror=()=>statusEl.textContent='Here with you';rec.onend=()=>{if(statusEl.textContent==='Listening…')statusEl.textContent='Here with you';};rec.start();
+};
+if('serviceWorker'in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "Ava \u2014 Your Personal Companion",
+  "short_name": "Ava",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11131b",
+  "theme_color": "#171923",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
